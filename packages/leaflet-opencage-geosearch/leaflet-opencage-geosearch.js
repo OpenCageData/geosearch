@@ -15,21 +15,25 @@
     window.L.OpenCageGeosearch = factory(L);
   }
 })(function (L) {
-  const OpenCageGeosearchControl = L.Control.extend({
-    _map: undefined,
-    _marker: undefined,
+  // Only APIs that exist in both Leaflet 1.9 and 2.0 are used here: 2.0 removed
+  // L.Control.extend() and the lowercase factories such as L.marker().
+  class OpenCageGeosearchControl extends L.Control {
+    constructor(options) {
+      super(options);
+      this.options = {
+        position: 'topright',
+        key: '',
+        bounds: '',
+        countrycode: '',
+        language: '',
+        limit: '',
 
-    options: {
-      key: '',
-      bounds: '',
-      countrycode: '',
-      language: '',
-      limit: '',
-
-      customMarkerOptions: {},
-      placeholder: 'Search for places',
-      defaultZoomLevel: 13,
-    },
+        customMarkerOptions: {},
+        placeholder: 'Search for places',
+        defaultZoomLevel: 13,
+        ...options,
+      };
+    }
 
     onAdd(map) {
       const className = 'leaflet-control-opencage-geosearch';
@@ -48,7 +52,7 @@
         }
         const popupContent = document.createElement('span');
         popupContent.textContent = item.formatted;
-        this._marker = L.marker(latlng, this.options.customMarkerOptions)
+        this._marker = new L.Marker(latlng, this.options.customMarkerOptions)
           .bindPopup(popupContent)
           .addTo(this._map);
 
@@ -68,12 +72,12 @@
       });
 
       return geosearch;
-    },
+    }
 
     onRemove(/* map */) {
       // Nothing to do here
-    },
-  });
+    }
+  }
 
   L.Control.openCageGeosearch = function (opts) {
     return new OpenCageGeosearchControl(opts);

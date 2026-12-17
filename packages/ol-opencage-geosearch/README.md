@@ -22,7 +22,7 @@ Tested with versions:
 
 ## Other external dependencies
 
-This plugin at the moment uses the [Opencage geoseach SDK bundle]() with alogolia's autocomplete. Check the [instructions](#usage).
+This plugin at the moment uses the [Opencage geosearch SDK bundle](https://www.npmjs.com/package/@opencage/geosearch-bundle) with Algolia's autocomplete. Check the [instructions](#usage).
 
 ## Browser / device compatibility
 
