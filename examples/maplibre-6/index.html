@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <title>GeoSearch - MapLibre GL JS v6</title>
+
+  <meta name="description" content="GeoSearch from OpenCageData with MapLibre GL JS" />
+
+  <!-- MapLibre GL JS v6 (ES module only, imported in the script below) -->
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6/dist/maplibre-gl.css" />
+
+  <!-- OpenCage GeoSearch bundle -->
+  <link rel="stylesheet" href="./dist/css/autocomplete-theme-classic.min.css" />
+  <!-- or from the CDN: -->
+  <!-- <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@opencage/geosearch-bundle/dist/css/autocomplete-theme-classic.min.css" /> -->
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto',
+        'Helvetica Neue', sans-serif;
+    }
+
+    #map {
+      position: absolute;
+      inset: 0;
+    }
+
+    #autocomplete {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      width: 360px;
+      max-width: calc(100% - 60px);
+      z-index: 1;
+    }
+
+    .error-banner {
+      position: absolute;
+      bottom: 30px;
+      left: 10px;
+      z-index: 1;
+      background-color: rgb(253, 226, 226);
+      border: 1px solid rgb(245, 198, 198);
+      color: rgb(155, 28, 28);
+      padding: 0.75rem 1rem;
+      border-radius: 4px;
+    }
+
+    .error-banner.hidden {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="map"></div>
+  <div id="autocomplete"></div>
+  <div id="api-error" class="error-banner hidden" role="alert"></div>
+
+  <script src="./dist/js/opencage-geosearch-bundle.js"></script>
+  <!-- or from the CDN: -->
+  <!-- <script src="https://cdn.jsdelivr.net/npm/@opencage/geosearch-bundle"></script> -->
+  <script src="config.js"></script>
+
+  <!-- MapLibre 6 ships no global build: load it as an ES module -->
+  <script type="module">
+    import * as maplibregl from 'https://unpkg.com/maplibre-gl@6/dist/maplibre-gl.mjs';
+
+    // 1. Create the map
+    const map = new maplibregl.Map({
+      container: 'map',
+      // free vector tiles, no key needed: https://openfreemap.org
+      style: 'https://tiles.openfreemap.org/styles/liberty',
+      center: [0, 40],
+      zoom: 1,
+    });
+    map.addControl(new maplibregl.NavigationControl(), 'top-right');
+
+    // A single marker, moved on each selection
+    const marker = new maplibregl.Marker({ color: '#009966' });
+    const popup = new maplibregl.Popup({ offset: 25 });
+
+    // 2. Configure the geosearch plugin
+    const options = {
+      key: window.OPENCAGE_GEOSEARCH_KEY,
+    };
+
+    const errorBanner = document.getElementById('api-error');
+
+    const events = {
+      onSelect: function handleSelect({ item }) {
+        const lngLat = [item.geometry.lng, item.geometry.lat];
+
+        popup.setText(item.formatted);
+        marker.setLngLat(lngLat).setPopup(popup).addTo(map);
+        if (!popup.isOpen()) marker.togglePopup();
+
+        map.flyTo({ center: lngLat, zoom: 12 });
+      },
+      onError: function handleError(err) {
+        console.error('GeoSearch error', err);
+        if (err.status === 401 || err.status === 403) {
+          errorBanner.textContent =
+            'Invalid API key. Please check the key you entered.';
+        } else {
+          errorBanner.textContent =
+            'GeoSearch request failed. Please try again.';
+        }
+        errorBanner.classList.remove('hidden');
+      },
+    };
+
+    // 3. Create the autocomplete input
+    opencage.algoliaAutocomplete({
+      container: '#autocomplete',
+      placeholder: 'Search for places',
+      plugins: [opencage.OpenCageGeoSearchPlugin(options, events)],
+    });
+  </script>
+</body>
+
+</html>

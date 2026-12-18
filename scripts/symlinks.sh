@@ -50,3 +50,13 @@ cd ../multiple-sources
 
 # ln -sf ../../packages/geosearch-bundle/dist dist
 createSymLink "dist" "../../packages/geosearch-bundle/dist"
+
+cd ../maplibre-5
+
+# ln -sf ../../packages/geosearch-bundle/dist dist
+createSymLink "dist" "../../packages/geosearch-bundle/dist"
+
+cd ../maplibre-6
+
+# ln -sf ../../packages/geosearch-bundle/dist dist
+createSymLink "dist" "../../packages/geosearch-bundle/dist"

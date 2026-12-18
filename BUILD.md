@@ -128,6 +128,24 @@ npx serve -S examples/openlayers-library-example
 
 1- open http://localhost:3000/
 
+### MapLibre examples
+
+They use the bundle version along with [MapLibre GL JS](https://maplibre.org/): selecting a place flies the map to it and drops a marker.
+
+MapLibre v5, loaded with a classic `<script>` tag:
+
+```bash
+npx serve -S examples/maplibre-5
+```
+
+MapLibre v6, which ships only as an ES module, loaded with `<script type="module">`:
+
+```bash
+npx serve -S examples/maplibre-6
+```
+
+1- open http://localhost:3000/
+
 ## linter
 
 We use the `eslint:recommended` config with `eslint`
