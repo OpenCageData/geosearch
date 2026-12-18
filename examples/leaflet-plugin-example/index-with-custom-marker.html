@@ -51,40 +51,53 @@
     <div id='map'></div>
 
     <script type="text/javascript">
-        const map = L.map('map', {
+        const map = new L.Map('map', {
             attributionControl: false, // added later below
             center: [40, 0],
             zoom: 3
         });
 
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png', {
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, &copy; <a href="https://carto.com/attribution">CARTO</a>'
+        new L.TileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         }).addTo(map);
 
         L.control.attribution({ prefix: false }).addTo(map);
 
-        L.Control.Watermark = L.Control.extend({
-            onAdd: function (map) {
-                var img = L.DomUtil.create('img');
+        class WatermarkControl extends L.Control {
+            onAdd(map) {
+                const img = L.DomUtil.create('img');
 
                 img.src = 'leaflet.png';
                 img.style.width = '200px';
 
                 return img;
-            },
-
-            onRemove: function (map) {
-                // Nothing to do here
             }
-        });
+        }
 
-        L.Control.watermark = function (opts) {
-            return new L.Control.Watermark(opts);
-        };
+        const watermarkControl = new WatermarkControl({ position: 'bottomleft' }).addTo(map);
 
-        const watermarkControl = L.Control.watermark({ position: 'bottomleft' }).addTo(map);
+        // L.Control.Watermark = L.Control.extend({
+        //     onAdd: function (map) {
+        //         var img = L.DomUtil.create('img');
 
-        const greenIcon = L.icon({
+        //         img.src = 'leaflet.png';
+        //         img.style.width = '200px';
+
+        //         return img;
+        //     },
+
+        //     onRemove: function (map) {
+        //         // Nothing to do here
+        //     }
+        // });
+
+        // L.Control.watermark = function (opts) {
+        //     return new L.Control.Watermark(opts);
+        // };
+
+        // const watermarkControl = L.Control.watermark({ position: 'bottomleft' }).addTo(map);
+
+        const greenIcon = new L.Icon({
             iconUrl: 'leaf-green.png',
             shadowUrl: 'leaf-shadow.png',
 

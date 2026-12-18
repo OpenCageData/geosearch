@@ -6,11 +6,11 @@ Check out a demo page in [/leaflet-plugin-example](https://github.com/OpenCageDa
 
 ## Leaflet version
 
-Tested with latest version 1.7.1, 18.0 and 1.9.1, 1.9.3, 1.9.4
+Tested with latest version 1.9.4 and 2.0.0-beta.6
 
 ## Other external dependencies
 
-This plugin at the moment uses the [Opencage geoseach SDK bundle]() with alogolia's autocomplete. Check the [instructions](#usage).
+This plugin at the moment uses the [Opencage geosearch SDK bundle](<>) with Algolia's autocomplete. Check the [instructions](#usage).
 
 ## Browser / device compatibility
 
@@ -44,7 +44,7 @@ const options = {
   position: 'topright', // Possible values are 'topleft', 'topright' [default], 'bottomleft' or 'bottomright'
 };
 
-var geosearchControl = L.Control.openCageGeosearch(options).addTo(map);
+const geosearchControl = L.Control.openCageGeosearch(options).addTo(map);
 ```
 
 **NB:**
@@ -69,7 +69,7 @@ You can specify a specific version of the plugin and geosearch bundle using
    | example:
 
 ```js
-var greenIcon = L.icon({
+const greenIcon = new L.Icon({
   iconUrl: 'leaf-green.png',
   shadowUrl: 'leaf-shadow.png',
 

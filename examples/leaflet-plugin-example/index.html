@@ -10,15 +10,22 @@
 
     <link rel="shortcut icon" type="image/x-icon" href="docs/images/favicon.ico" />
 
-    <!-- Leaflet 1.9.3  -->
-    <!-- <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css"
-        integrity="sha256-kLaT2GOSpHechhsozzB+flnD+zUyjE2LlfWPgU04xyI=" crossorigin="" />
-    <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"
-        integrity="sha256-WBkoXOwTeyKclOHuWtc+i2uENFpDZ9YPdf5Hf+D7ewM=" crossorigin=""></script> -->
-
-    <!-- Leaflet 1.9.4  -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!--
+      The same page runs on both Leaflet versions:
+      index.html loads Leaflet 1.9, index.html?leaflet=2 loads Leaflet 2.0.
+      Leaflet 2's script-tag build is leaflet-global.js, which sets window.L.
+      The plugin must load after Leaflet, hence document.write here.
+    -->
+    <script>
+        const leaflet2 = new URLSearchParams(location.search).get('leaflet') === '2';
+        const leafletUrl = leaflet2
+            ? 'https://unpkg.com/leaflet@2.0.0-beta.6/dist/'
+            : 'https://unpkg.com/leaflet@1.9.4/dist/';
+        document.write(
+            `<link rel="stylesheet" href="${leafletUrl}leaflet.css" />` +
+            `<script src="${leafletUrl}${leaflet2 ? 'leaflet-global.js' : 'leaflet.js'}"><\/script>`
+        );
+    </script>
 
     <!-- geosearch plugins with algolia-->
     <link rel="stylesheet" href="dist/leaflet-opencage-geosearch.css" />
@@ -41,6 +48,12 @@
             max-width: 100%;
             max-height: 100%;
         }
+
+        .leaflet-switch {
+            margin: 0;
+            padding: 8px;
+            font: 14px sans-serif;
+        }
     </style>
 
 
@@ -48,41 +61,44 @@
 
 <body>
 
+    <p class="leaflet-switch">
+        <strong id="leaflet-version"></strong>
+        <a id="leaflet-switch" href="?leaflet=2"></a>
+    </p>
+
     <div id='map'></div>
 
     <script type="text/javascript">
-        const map = L.map('map', {
-            attributionControl: false, // added later below
+        // Show which Leaflet is running, and offer the other one
+        document.getElementById('leaflet-version').textContent = 'Leaflet ' + L.version;
+        const leafletSwitch = document.getElementById('leaflet-switch');
+        leafletSwitch.href = leaflet2 ? '?' : '?leaflet=2';
+        leafletSwitch.textContent = leaflet2 ? 'try Leaflet 1.9' : 'try Leaflet 2.0';
+
+        // Constructors and classes rather than the L.map() / L.tileLayer() factories
+        // and L.Control.extend(), which Leaflet 2.0 removed: this works on both versions.
+        const map = new L.Map('map', {
             center: [40, 0],
             zoom: 3
         });
+        map.attributionControl.setPrefix(false);
 
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png', {
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, &copy; <a href="https://carto.com/attribution">CARTO</a>'
+        new L.TileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         }).addTo(map);
 
-        L.control.attribution({ prefix: false }).addTo(map);
-
-        L.Control.Watermark = L.Control.extend({
-            onAdd: function (map) {
-                var img = L.DomUtil.create('img');
+        class WatermarkControl extends L.Control {
+            onAdd(map) {
+                const img = L.DomUtil.create('img');
 
                 img.src = 'leaflet.png';
                 img.style.width = '200px';
 
                 return img;
-            },
-
-            onRemove: function (map) {
-                // Nothing to do here
             }
-        });
+        }
 
-        L.Control.watermark = function (opts) {
-            return new L.Control.Watermark(opts);
-        };
-
-        const watermarkControl = L.Control.watermark({ position: 'bottomleft' }).addTo(map);
+        const watermarkControl = new WatermarkControl({ position: 'bottomleft' }).addTo(map);
 
         const options = {
             key: window.OPENCAGE_GEOSEARCH_KEY,
