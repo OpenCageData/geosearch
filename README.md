@@ -300,7 +300,7 @@ This project is written with modern browser technologies in mind. It is required
 
 ## Working with AI and Agentic development
 
-If you are working with AI or agentic development you may find our [opencage-geosearch markdown SKILL file](https://github.com/OpenCageData/opencage-skills/blob/master/opencage-geosearch/SKILL.md) helpful.
+If you are working with AI or agentic development you may find our [opencage-geosearch markdown SKILL file](https://github.com/OpenCageData/opencage-skills/blob/master/skills/opencage-geosearch/SKILL.md) helpful.
 
 ## Contributing
 
