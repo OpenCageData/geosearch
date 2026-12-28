@@ -19,12 +19,12 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@eslint-react/eslint-plugin": "^5.30.9",
+    "@eslint-react/eslint-plugin": "^5.30.10",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.1",
+    "@vitejs/plugin-react": "^6.4.0",
     "eslint": "^10.14.0",
-    "eslint-plugin-jest": "^29.18.2",
+    "eslint-plugin-jest": "^29.18.3",
     "vite": "8.3.8"
   }
 }
